@@ -277,7 +277,10 @@ function stripComments(src) {
 // ordinary markup would otherwise be read as the start of a string literal.
 function scriptCodeOf(text) {
   let out = text.replace(/[^\n]/g, ' ');   // blank canvas, newlines preserved
-  const re = /<script\b[^>]*>([\s\S]*?)<\/script>/gi;
+  // A browser ends a script at "</script" followed by whitespace, "/" or ">",
+  // so "</script >" and "</SCRIPT\n>" close it too; match every such form, or
+  // the scan would run on past the real end of the script into the markup.
+  const re = /<script\b[^>]*>([\s\S]*?)<\/script\b[^>]*>/gi;
   let m;
   while ((m = re.exec(text)) !== null) {
     const body = m[1];
